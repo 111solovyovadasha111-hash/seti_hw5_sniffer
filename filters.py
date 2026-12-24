@@ -8,6 +8,7 @@ from packet import PacketInfo
 """ превращает строку вида
 tcp and (src host 192.168.1.1 or dst port 443)
 в дерево объектов и проверяет, удовл ли разобранный пакет этому условию"""
+
 class Expr: # базовый класс для and not or
     def matches(self, packet):
         raise NotImplementedError

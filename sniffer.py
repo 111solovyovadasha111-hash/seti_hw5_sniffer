@@ -57,28 +57,6 @@ class PcapWriter:
                 self.file.close()
 
 
-def positive_int(value):
-    try:
-        number = int(value, 10)
-    except ValueError as exc:
-        raise argparse.ArgumentTypeError("ожидалось целое число") from exc
-
-    if number <= 0:
-        raise argparse.ArgumentTypeError("число должно быть больше нуля")
-    return number
-
-
-def port_number(value: str) -> int:
-    try:
-        number = int(value, 10)
-    except ValueError as exc:
-        raise argparse.ArgumentTypeError("ожидался номер порта") from exc
-
-    if not 0 <= number <= 65535:
-        raise argparse.ArgumentTypeError("порт должен быть от 0 до 65535")
-    return number
-
-
 def build_argument_parser():
     parser = argparse.ArgumentParser(
         prog="sniffer",
@@ -93,13 +71,13 @@ def build_argument_parser():
         help="интерфейс; можно указать несколько раз",
     )
     parser.add_argument("-w", dest="pcap_file", metavar="FILE")
-    parser.add_argument("-c", dest="count", type=positive_int, metavar="N")
+    parser.add_argument("-c", dest="count", type=int, metavar="N")
     parser.add_argument("-v", dest="verbose", action="store_true")
     parser.add_argument("-x", dest="hex_dump", action="store_true")
 
     parser.add_argument("--proto", choices=("tcp", "udp"))
     parser.add_argument("--host", type=ipaddress.ip_address, metavar="IP")
-    parser.add_argument("--port", type=port_number, metavar="PORT")
+    parser.add_argument("--port", type=int, metavar="PORT")
 
     parser.add_argument(
         "expression",
@@ -241,7 +219,7 @@ def run_capture(args, expression):
                 raw_sock = key.fileobj
                 interface = key.data
 
-                # Читаем все уже готовые кадры с этого сокета.
+                # читаем готовые кадры с этого сокета
                 while not stopping["requested"]:
                     try:
                         frame, ancdata, _msg_flags, _address = raw_sock.recvmsg(MAX_PACKET_SIZE, ancillary_size)
